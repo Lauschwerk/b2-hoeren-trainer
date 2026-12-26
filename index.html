@@ -217,7 +217,8 @@ section.log h2{font:700 18px/1.2 var(--f-form);letter-spacing:.05em;margin:0 0 8
 .pop .szh{font:14px/1.55 system-ui,sans-serif;margin:2px 0 8px;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.1)}
 .pop .szl{font-size:11px;opacity:.6;margin-right:6px;border:1px solid rgba(127,127,127,.4);border-radius:4px;padding:0 4px}
 .zh-line{display:block;font:14px/1.5 system-ui,sans-serif;color:var(--muted,#777);margin:2px 0 10px;padding-left:8px;border-left:2px solid rgba(127,127,127,.35)}
-.q.example{background:rgba(0,0,0,.025);border-style:dashed}
+.q.example{background:var(--band);border-radius:6px;padding:12px 10px;border-top:0;margin-top:8px}
+.q.example+.q.example{margin-top:8px}
 .q.example .exlab{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:6px}
 .legal{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 0 8px}
 </style>
@@ -448,7 +449,7 @@ function qHTML(q,x,ti,a,graded){
 function exHTML(q,x,ti){
   const opts=q.type==='rf'?[['R','Richtig'],['F','Falsch']]:q.opts.map((o,i)=>['abc'[i],o]);
   return `<div class="q example" id="ex${ti}-${q.n}"><span class="n">${esc(q.n)}</span><div class="stem"><span class="exlab">Beispiel</span> ${esc(q.stem)}</div>
-   <div class="opts${q.type==='rf'||q.type==='who'?' row':''}">${opts.map(([v,l])=>`<div class="opt gopt${q.type==='rf'?' rf':''}" aria-pressed="${v===q.ans}" aria-disabled="true"><span class="box">${q.type==='rf'?(v==='F'?'<i>Falsch</i>':'Richtig'):v}</span>${q.type==='rf'?'':`<span class="lbl">${esc(l)}</span>`}</div>`).join('')}</div>
+   <div class="opts${q.type==='rf'||q.type==='who'?' row':''}">${opts.map(([v,l])=>`<div class="opt gopt${q.type==='rf'?' rf':''}${q.type==='rf'&&v===q.ans?' key':''}" aria-pressed="${q.type!=='rf'&&v===q.ans}" aria-disabled="true"><span class="box">${q.type==='rf'?(v==='F'?'<i>Falsch</i>':'Richtig'):v}</span>${q.type==='rf'?'':`<span class="lbl">${esc(l)}</span>`}</div>`).join('')}</div>
    <div class="review"><div class="note">${esc(q.note||'')}</div><div class="acts"><button class="chip" data-sent="${ti}-${q.ev}">▶ 听例题句</button></div></div></div>` }
 function txHTML(x,ti,graded){
   const show=!!st.showTx[key()+':'+ti];
