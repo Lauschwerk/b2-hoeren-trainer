@@ -281,7 +281,7 @@ function exportBackup(){ const o={}; try{ for(let i=0;i<localStorage.length;i++)
     if(dl){ try{ await dl.save({filename:fn,data}) }catch(e){ if(e&&e.code!=='declined') showErr&&showErr('备份没能保存：'+(e.message||e.code)) } return }
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=fn; document.body.appendChild(a); a.click(); a.remove() })() }
 function importBackup(f){ if(!f) return; f.text().then(t=>{ const o=JSON.parse(t); for(const k in o) if(k.startsWith('b2h:')) localStorage.setItem(k,o[k]); location.reload() }).catch(()=>showErr&&showErr('备份文件读不了')) }
-function syncText(){ return sync==='ok'?'答题进度、记录和生字表都已存到你的账号，换手机或电脑打开也看得到。':sync==='err'?'这次没能存到你的账号，先保存在这个浏览器里。重新打开页面会再试。':'目前只保存在这个浏览器里（还没连上你的账号）。' }
+function syncText(){ return sync==='ok'?'答题进度、记录和生字表都已存到你的账号，换手机或电脑打开也看得到。':sync==='err'?'这次没能存到你的账号，先保存在这个浏览器里。重新打开页面会再试。':(window.claude&&window.claude.use?'目前只保存在这个浏览器里（还没连上你的账号）。':'记录只保存在这个浏览器里，换手机或电脑之前请先导出备份。') }
 const save=()=>{ st.savedAt=Date.now(); LS.set('state',stObj()); pushState() };
 const key=()=>st.set+':'+st.teil;
 const S=()=>{ let s=DATA.sets.find(s=>s.id===st.set); if(!s){ s=DATA.sets[0]; st.set=s.id } return s };
@@ -331,7 +331,7 @@ function sentDur(p){ const sn=T().texts[p.ti].sents[p.si], tm=sn.t[0]||sn.t[1]; 
 function stopMine(){ if(recAu){ recAu.pause(); recAu=null } }
 async function startRec(p){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){ showErr('这个浏览器不支持网页录音。'); return }
-  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e){ showErr('没能使用麦克风：请允许麦克风权限。如果在 Claude App 里一直不行，可以改用独立版（Safari 打开）。'); return }
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }catch(e){ showErr('没能使用麦克风：请允许麦克风权限。如果一直不行，请改用 Safari 或 Chrome 打开这个网页。'); return }
   const k=recKey(p); stopMine(); recState={k,phase:'listen'}; renderPop();
   sentPlay(p.ti,p.si,false);
   await new Promise(r=>setTimeout(r,sentDur(p)*1000+250));
@@ -782,7 +782,7 @@ $('#vocab').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); 
 
 function renderAll(){ try{T()}catch(_){}  renderTop(); renderMain(); renderVocab(); renderLog(); try{ loadAudio() }catch(e){ showErr(e) } }
 function showErr(e){ let el=$('#errbox'); if(!el){ el=document.createElement('p'); el.id='errbox'; el.className='warn'; $('#main').before(el) }
-  el.textContent='页面出了点问题（'+(e&&e.message||e)+'）。截图给 Claude 就能修。' }
+  el.textContent='页面出了点问题（'+(e&&e.message||e)+'）。请刷新页面再试一次。' }
 window.addEventListener('error',ev=>showErr(ev.error||ev.message));
 window.addEventListener('unhandledrejection',ev=>showErr(ev.reason));
 
