@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>B2 Hören Trainer · Lauschwerk</title>
 <meta name="claude:search" content="德语 B2 听力练习页面，仿照歌德 B2 Hören 四个部分的题型：短文判断与选择、电台访谈、三人讨论谁说了什么、讲座选择题。可以播放录音、限时读题、交卷订正、看逐句原文和中文、点词查义并加入生词表。原创内容，非官方模拟题。">
@@ -30,6 +31,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pen);outli
 header.top{padding-block:20px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;justify-content:space-between}
 .brand{font:700 26px/1 var(--f-form);letter-spacing:.02em;text-wrap:balance}
 .brand small{display:block;font:600 13px/1.2 var(--f-form);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+.zhsw{display:flex;margin-left:6px}
+.setnav .zhsw button{border-radius:4px 0 0 4px}
+.setnav .zhsw button+button{border-radius:0 4px 4px 0;border-left:0}
+.setnav .zhsw button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .setpick{display:flex;flex-direction:column;gap:3px;min-width:0}
 .setpick label{font:600 12px/1 var(--f-form);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .setpick select{font:600 16px/1.2 var(--f-form);letter-spacing:.03em;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:7px 30px 7px 10px;max-width:100%;
@@ -228,7 +233,8 @@ section.log h2{font:700 18px/1.2 var(--f-form);letter-spacing:.05em;margin:0 0 8
   <header class="top">
     <div class="brand">B2 Hören Trainer<small>Lauschwerk · 歌德 B2 题型模拟练习 · 原创 · 非官方</small></div>
     <div class="setnav"><div class="setpick"><label for="setSel">Übungssatz</label><select id="setSel"></select></div>
-      <button id="setPrev" aria-label="上一套">‹</button><button id="setNext" aria-label="下一套">›</button></div>
+      <button id="setPrev" aria-label="上一套">‹</button><button id="setNext" aria-label="下一套">›</button>
+      <div class="zhsw" id="zhsw" role="group" aria-label="繁體／简体"><button data-zh="hant">繁</button><button data-zh="hans">简</button></div></div>
   </header>
   <nav class="teile" id="teile" aria-label="Teile"></nav>
   <main id="main"><p class="empty">正在载入题目和录音……</p></main>
@@ -248,6 +254,7 @@ section.log h2{font:700 18px/1.2 var(--f-form);letter-spacing:.05em;margin:0 0 8
   </div>
 </div>
 <audio id="au" preload="metadata"></audio>
+<script src="zh-hant.js" charset="utf-8"></script>
 
 <script>
 (()=>{
@@ -590,7 +597,7 @@ function recRow(p){ const k=recKey(p), r=recState&&recState.k===k?recState.phase
 function renderPop(){ const p=popState; if(!p) return; const r=p.res;
   const inList=r&&vocab.some(v=>v.id===slug(r.lemma||p.word));
   const q=(r&&r.lemma?r.lemma.replace(/^(der|die|das|sich) /,''):p.word);
-  const dict=`<a href="https://en.langenscheidt.com/german-chinese/${encodeURIComponent(q.toLowerCase())}" target="_blank" rel="noopener">Langenscheidt 德汉 ↗</a> <a href="https://translate.google.com/?sl=de&tl=zh-CN&op=translate&text=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google 翻译 ↗</a>`;
+  const dict=`<a href="https://en.langenscheidt.com/german-chinese/${encodeURIComponent(q.toLowerCase())}" target="_blank" rel="noopener">Langenscheidt 德汉 ↗</a> <a href="https://translate.google.com/?sl=de&tl=${window.zhMode==="hant"?"zh-TW":"zh-CN"}&op=translate&text=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google 翻译 ↗</a>`;
   let body;
   if(p.err) body=`<div class="hd"><span class="lemma">${esc(p.word)}</span><button class="x" data-pop="close" aria-label="关闭">×</button></div><div class="nt">${esc(p.err)}</div>`;
   else if(!r) body=`<div class="hd"><span class="lemma">${esc(p.word)}</span><button class="x" data-pop="close" aria-label="关闭">×</button></div><div class="ld">查词中…</div>`;
@@ -771,7 +778,7 @@ $('#vocab').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); 
   if(b.dataset.v==='play'&&v&&v.ex){ if(st.set!==v.ex.set||st.teil!==v.ex.teil){ st.set=v.ex.set; st.teil=v.ex.teil; save(); renderAll() } sentPlay(v.ex.ti,v.ex.si,false); return }
   if(b.dataset.v==='copy'){ const txt=vocab.map(v=>`${v.lemma}${v.forms?' ('+v.forms+')':''}\t${v.zh}\t${enOf(v)}\t${v.ex&&v.ex.text||''}`).join('\n');
     const done=m=>{const el=$('#vcopied'); if(el) el.textContent=m};
-    try{ navigator.clipboard.writeText(txt).then(()=>done('已复制 '+vocab.length+' 个词（词 / 意思 / 例句，用 Tab 分隔，可以直接贴进 Excel 或 Anki）。'),()=>done('复制没有成功，请再按一次。')) }catch(err){ done('复制没有成功，请再按一次。') } } });
+    try{ navigator.clipboard.writeText(window.zhText?window.zhText(txt):txt).then(()=>done('已复制 '+vocab.length+' 个词（词 / 意思 / 例句，用 Tab 分隔，可以直接贴进 Excel 或 Anki）。'),()=>done('复制没有成功，请再按一次。')) }catch(err){ done('复制没有成功，请再按一次。') } } });
 
 function renderAll(){ try{T()}catch(_){}  renderTop(); renderMain(); renderVocab(); renderLog(); try{ loadAudio() }catch(e){ showErr(e) } }
 function showErr(e){ let el=$('#errbox'); if(!el){ el=document.createElement('p'); el.id='errbox'; el.className='warn'; $('#main').before(el) }
